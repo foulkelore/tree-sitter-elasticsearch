@@ -4,11 +4,15 @@
  * @license Apache-2.0
  *
  * The request line (method, path, query params) and comments are parsed
- * structurally. JSON request bodies are recognized just enough to find their
- * boundaries; the body's internal nodes are hidden (underscore-prefixed)
- * because highlighting inside the body is delegated to Zed's JSON grammar via
- * a Tree-sitter injection (see the extension's injections.scm). The parser
- * therefore exposes the body as a single opaque `(body)` node.
+ * structurally. JSON request bodies are ALSO parsed structurally by this
+ * grammar (objects, arrays, strings, numbers, booleans, null) and the body
+ * nodes are exposed (not hidden) so the extension can highlight them directly.
+ *
+ * We deliberately do NOT delegate body highlighting to Zed's JSON grammar via
+ * injection. Injecting JSON would make the body a separate language scope,
+ * which changes editor behavior such as the cmd-/ comment toggle (the injected
+ * JSON scope uses `//`). Parsing the body ourselves keeps the whole file in a
+ * single "Elasticsearch" scope, so `#` is used for comments everywhere.
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -53,39 +57,42 @@ export default grammar({
     ),
 
     // ---- Request body ----
-    // A minimal JSON recognizer used ONLY to find the body's extent.
-    // Everything below `body` is hidden (underscore-prefixed) so the syntax
-    // tree shows just `(body)`; JSON highlighting comes from injection.
-
-    // One or more JSON values (multiple values handle bulk requests).
+    // A JSON recognizer whose nodes are exposed for highlighting. One or more
+    // top-level values are allowed so bulk requests (newline-delimited JSON
+    // objects) parse as a single body.
     body: $ => repeat1($._value),
 
+    // `_value` stays hidden: it is an alternation wrapper, not something we
+    // highlight on its own. Its chosen branch (object/array/string/...) is the
+    // visible node.
     _value: $ => choice(
-      $._object,
-      $._array,
-      $._string,
-      $._number,
-      $._true,
-      $._false,
-      $._null,
+      $.object,
+      $.array,
+      $.string,
+      $.number,
+      $.boolean,
+      $.null,
     ),
 
-    _object: $ => seq(
+    object: $ => seq(
       "{",
       optional(seq(
-        $._pair,
-        repeat(seq(",", $._pair)),
+        $.pair,
+        repeat(seq(",", $.pair)),
       )),
       "}",
     ),
 
-    _pair: $ => seq(
-      $._string,
+    // An object member. The key and value are exposed as named fields so the
+    // extension can highlight keys (@property) differently from string values
+    // (@string).
+    pair: $ => seq(
+      field("key", $.string),
       ":",
-      $._value,
+      field("value", $._value),
     ),
 
-    _array: $ => seq(
+    array: $ => seq(
       "[",
       optional(seq(
         $._value,
@@ -94,7 +101,8 @@ export default grammar({
       "]",
     ),
 
-    _string: _ => token(seq(
+    // A string is a single leaf token; we do not expose escape internals yet.
+    string: _ => token(seq(
       '"',
       repeat(choice(
         /[^"\\]/,
@@ -103,10 +111,11 @@ export default grammar({
       '"',
     )),
 
-    _number: _ => token(/-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/),
+    number: _ => token(/-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/),
 
-    _true: _ => "true",
-    _false: _ => "false",
-    _null: _ => "null",
+    // `true`/`false` collapse to a single `boolean` node.
+    boolean: _ => choice("true", "false"),
+
+    null: _ => "null",
   },
 });

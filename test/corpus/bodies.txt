@@ -13,7 +13,14 @@ PUT my-index
   (request
     (method)
     (path)
-    (body)))
+    (body
+      (object
+        (pair
+          key: (string)
+          value: (object
+            (pair
+              key: (string)
+              value: (number))))))))
 
 ==================
 Request with a multi-line body
@@ -34,7 +41,17 @@ POST my-index/_search
   (request
     (method)
     (path)
-    (body)))
+    (body
+      (object
+        (pair
+          key: (string)
+          value: (object
+            (pair
+              key: (string)
+              value: (object
+                (pair
+                  key: (string)
+                  value: (string))))))))))
 
 ==================
 Body following query params
@@ -52,4 +69,46 @@ POST my-index/_search?pretty
     (method)
     (path)
     (query_params)
-    (body)))
+    (body
+      (object
+        (pair
+          key: (string)
+          value: (number))))))
+
+==================
+Bulk body with multiple objects, boolean, array, and null
+==================
+
+POST _bulk
+{ "index": { "_id": "1" } }
+{ "title": "First", "ok": true, "tags": ["a", "b"], "note": null }
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)
+    (body
+      (object
+        (pair
+          key: (string)
+          value: (object
+            (pair
+              key: (string)
+              value: (string)))))
+      (object
+        (pair
+          key: (string)
+          value: (string))
+        (pair
+          key: (string)
+          value: (boolean))
+        (pair
+          key: (string)
+          value: (array
+            (string)
+            (string)))
+        (pair
+          key: (string)
+          value: (null))))))

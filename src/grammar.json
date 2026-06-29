@@ -135,35 +135,31 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_object"
+          "name": "object"
         },
         {
           "type": "SYMBOL",
-          "name": "_array"
+          "name": "array"
         },
         {
           "type": "SYMBOL",
-          "name": "_string"
+          "name": "string"
         },
         {
           "type": "SYMBOL",
-          "name": "_number"
+          "name": "number"
         },
         {
           "type": "SYMBOL",
-          "name": "_true"
+          "name": "boolean"
         },
         {
           "type": "SYMBOL",
-          "name": "_false"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_null"
+          "name": "null"
         }
       ]
     },
-    "_object": {
+    "object": {
       "type": "SEQ",
       "members": [
         {
@@ -178,7 +174,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_pair"
+                  "name": "pair"
                 },
                 {
                   "type": "REPEAT",
@@ -191,7 +187,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_pair"
+                        "name": "pair"
                       }
                     ]
                   }
@@ -209,24 +205,32 @@
         }
       ]
     },
-    "_pair": {
+    "pair": {
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_string"
+          "type": "FIELD",
+          "name": "key",
+          "content": {
+            "type": "SYMBOL",
+            "name": "string"
+          }
         },
         {
           "type": "STRING",
           "value": ":"
         },
         {
-          "type": "SYMBOL",
-          "name": "_value"
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_value"
+          }
         }
       ]
     },
-    "_array": {
+    "array": {
       "type": "SEQ",
       "members": [
         {
@@ -272,7 +276,7 @@
         }
       ]
     },
-    "_string": {
+    "string": {
       "type": "TOKEN",
       "content": {
         "type": "SEQ",
@@ -304,22 +308,27 @@
         ]
       }
     },
-    "_number": {
+    "number": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
         "value": "-?(0|[1-9]\\d*)(\\.\\d+)?([eE][+-]?\\d+)?"
       }
     },
-    "_true": {
-      "type": "STRING",
-      "value": "true"
+    "boolean": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "true"
+        },
+        {
+          "type": "STRING",
+          "value": "false"
+        }
+      ]
     },
-    "_false": {
-      "type": "STRING",
-      "value": "false"
-    },
-    "_null": {
+    "null": {
       "type": "STRING",
       "value": "null"
     }
