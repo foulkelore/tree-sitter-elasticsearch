@@ -1,0 +1,55 @@
+==================
+Request with a simple body
+==================
+
+PUT my-index
+{
+  "settings": { "number_of_shards": 1 }
+}
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)
+    (body)))
+
+==================
+Request with a multi-line body
+==================
+
+POST my-index/_search
+{
+  "query": {
+    "match": {
+      "title": "elasticsearch"
+    }
+  }
+}
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)
+    (body)))
+
+==================
+Body following query params
+==================
+
+POST my-index/_search?pretty
+{
+  "size": 10
+}
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)
+    (query_params)
+    (body)))

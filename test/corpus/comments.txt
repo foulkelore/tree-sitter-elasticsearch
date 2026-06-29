@@ -1,0 +1,44 @@
+==================
+Hash comment on its own line
+==================
+
+# this is a comment
+GET _cluster/health
+
+---
+
+(source_file
+  (comment)
+  (request
+    (method)
+    (path)))
+
+==================
+Double-slash comment
+==================
+
+// also a comment
+GET _cluster/health
+
+---
+
+(source_file
+  (comment)
+  (request
+    (method)
+    (path)))
+
+==================
+Comment between requests
+==================
+
+GET a
+# explain the next one
+GET b
+
+---
+
+(source_file
+  (request (method) (path))
+  (comment)
+  (request (method) (path)))

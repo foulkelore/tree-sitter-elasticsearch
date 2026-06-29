@@ -1,0 +1,61 @@
+==================
+Simple GET request
+==================
+
+GET _cluster/health
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)))
+
+==================
+Request with a single query param
+==================
+
+GET _cat/indices?v
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)
+    (query_params)))
+
+==================
+Request with multiple query params
+==================
+
+POST my-index/_search?pretty&size=10
+
+---
+
+(source_file
+  (request
+    (method)
+    (path)
+    (query_params)))
+
+==================
+All HTTP methods
+==================
+
+GET a
+POST b
+PUT c
+DELETE d
+HEAD e
+PATCH f
+
+---
+
+(source_file
+  (request (method) (path))
+  (request (method) (path))
+  (request (method) (path))
+  (request (method) (path))
+  (request (method) (path))
+  (request (method) (path)))

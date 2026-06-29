@@ -1,0 +1,36 @@
+{
+  "grammars": [
+    {
+      "name": "elasticsearch",
+      "camelcase": "Elasticsearch",
+      "scope": "source.es",
+      "path": ".",
+      "file-types": [
+        "es"
+      ],
+      "injection-regex": "^es$"
+    }
+  ],
+  "metadata": {
+    "version": "0.0.1",
+    "license": "Apache-2.0",
+    "description": "Elasticsearch Console (.es) grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Daryle Foulke",
+        "email": "daryle.foulke@outlook.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/foulkelore/tree-sitter-elasticsearch"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": false,
+    "node": true,
+    "python": false,
+    "rust": true,
+    "swift": false
+  }
+}
